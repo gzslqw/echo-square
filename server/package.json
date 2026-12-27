@@ -1,0 +1,11 @@
+{
+  "name": "echo-square-relay",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Echo Square 极简自托管实时同步服务：内存态、无数据库、无个人信息收集",
+  "main": "server.js",
+  "scripts": { "start": "node server.js" },
+  "engines": { "node": ">=18" },
+  "dependencies": { "ws": "^8.18.0" },
+  "license": "MIT"
+}

@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="回声广场：可发布想法与需求的多人场景大屏互动演示，开源、非商业、无需注册。">
+<title>回声广场 · 场景大屏</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div class="screen-app">
+
+  <div class="s-top">
+    <div class="s-logo"><i></i> 回声广场</div>
+    <div class="s-room">ROOM SQ-2026</div>
+    <div class="s-topic">本期议题：<b id="topic">如果城市里能多一个地方，你想要它是什么样？</b></div>
+    <div class="s-live">在场 <b id="online">1</b> 人</div>
+    <span class="mode demo" id="mode">演示模式</span>
+    <div class="s-clock" id="clock" style="font-size:13px;color:#8d9ac2"></div>
+  </div>
+
+  <div class="s-body">
+    <div class="stage" id="stage">
+      <svg class="map" viewBox="0 0 892 520" preserveAspectRatio="none" aria-hidden="true">
+        <defs>
+          <radialGradient id="glow"><stop offset="0%" stop-color="#7b8bff" stop-opacity=".34"/><stop offset="100%" stop-color="#7b8bff" stop-opacity="0"/></radialGradient>
+          <linearGradient id="pool" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#ffd28a" stop-opacity=".5"/><stop offset="100%" stop-color="#6f7dff" stop-opacity=".28"/></linearGradient>
+          <pattern id="grid" width="46" height="46" patternUnits="userSpaceOnUse"><path d="M46 0H0V46" fill="none" stroke="#ffffff" stroke-opacity=".045" stroke-width="1"/></pattern>
+        </defs>
+        <rect width="892" height="520" fill="url(#grid)"/>
+        <ellipse cx="446" cy="262" rx="330" ry="205" fill="url(#glow)"/>
+        <circle cx="446" cy="262" r="176" fill="none" stroke="#ffffff" stroke-opacity=".10" stroke-width="1.5" stroke-dasharray="5 8"/>
+        <circle cx="446" cy="262" r="122" fill="none" stroke="#ffffff" stroke-opacity=".07" stroke-width="1"/>
+        <circle cx="446" cy="262" r="66" fill="url(#pool)" stroke="#ffd28a" stroke-opacity=".28" stroke-width="1.5"/>
+        <circle cx="446" cy="262" r="40" fill="none" stroke="#ffd28a" stroke-opacity=".3"/>
+        <g stroke="#ffffff" stroke-opacity=".09" stroke-width="2" fill="none" stroke-dasharray="4 7">
+          <path d="M120 90 C240 150 330 200 400 250"/><path d="M770 100 C650 160 560 210 490 255"/>
+          <path d="M140 440 C250 390 340 330 410 285"/><path d="M760 430 C650 380 560 320 485 280"/>
+        </g>
+        <g fill="#6f7dff" fill-opacity=".16" stroke="#aab6ff" stroke-opacity=".28">
+          <circle cx="92" cy="150" r="17"/><circle cx="806" cy="170" r="14"/><circle cx="96" cy="380" r="14"/><circle cx="800" cy="370" r="18"/>
+          <circle cx="250" cy="70" r="11"/><circle cx="650" cy="66" r="12"/><circle cx="250" cy="462" r="12"/><circle cx="650" cy="460" r="11"/>
+        </g>
+        <g fill="#ffd28a" fill-opacity=".85"><circle cx="196" cy="228" r="3"/><circle cx="700" cy="228" r="3"/><circle cx="446" cy="96" r="3"/><circle cx="446" cy="428" r="3"/></g>
+        <g fill="#ffffff" fill-opacity=".07"><rect x="330" y="128" width="52" height="10" rx="4"/><rect x="510" y="128" width="52" height="10" rx="4"/><rect x="330" y="386" width="52" height="10" rx="4"/><rect x="510" y="386" width="52" height="10" rx="4"/></g>
+      </svg>
+
+      <div class="pulse"></div>
+      <div class="zone z1"><b>想法树</b> · 把念头挂上去</div>
+      <div class="zone z2"><b>需求集市</b> · 等人来认领</div>
+      <div class="zone z3"><b>放映角</b> · 一起看</div>
+      <div class="zone z4"><b>长椅区</b> · 只坐着也行</div>
+      <div class="zone z5"><b>共鸣池</b></div>
+      <div id="avatars"></div>
+      <div id="ideas"></div>
+      <div class="danmu-layer" id="danmu"></div>
+    </div>
+
+    <div class="side">
+      <h3>此刻最热 <em>按共鸣数实时排序</em></h3>
+      <div class="hot" id="hot"></div>
+      <h3>大家在想什么 <em>按标签聚类</em></h3>
+      <div class="bars" id="bars"></div>
+      <div class="happen" id="happen"></div>
+    </div>
+  </div>
+
+  <div class="s-bottom">
+    <div class="qrbox" title="房间码 SQ-2026">
+      <svg viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="5" fill="#fff"/><text x="20" y="17" text-anchor="middle" font-size="8" font-weight="700" fill="#101830" font-family="sans-serif">ROOM</text><text x="20" y="31" text-anchor="middle" font-size="12" font-weight="700" fill="#5b6cf0" font-family="sans-serif">SQ</text></svg>
+    </div>
+    <div class="join">
+      <b>手机就是手柄</b>
+      <span>打开 <a id="phoneLink" href="phone.html">phone.html</a> 即可参与，不用注册</span>
+      <span id="joinHint">同源多标签可实时联动</span>
+    </div>
+    <div class="ticker"><p id="ticker">写下想法，它会立刻出现在这片空地上 · 别人的共鸣会让它亮起来 · 被认领的想法可以变成一次真的碰面 · 演示内容均为虚构示例，请勿填写个人信息 · 写下想法，它会立刻出现在这片空地上 · 别人的共鸣会让它亮起来 · 被认领的想法可以变成一次真的碰面 · 演示内容均为虚构示例，请勿填写个人信息 ·</p></div>
+    <div class="keys">
+      <a id="copyLink">复制手机端链接</a> · <a href="terms.html" target="_blank">条款与隐私</a><br>
+      <a id="clearData">清空本地演示数据</a> · <a href="https://github.com/" target="_blank" rel="noopener">开源说明</a>
+    </div>
+  </div>
+
+  <div class="detail" id="detail">
+    <button class="close" id="dclose" aria-label="关闭">×</button>
+    <span class="tag" id="dtag"></span>
+    <h4 id="dtext"></h4>
+    <div class="meta" id="dmeta"></div>
+    <div class="dstats"><div class="dstat"><b id="decho">0</b><span>共鸣</span></div><div class="dstat"><b id="dteam">0</b><span>想一起做</span></div><div class="dstat"><b id="dstate" style="font-size:13px">待认领</b><span>状态</span></div></div>
+    <div class="dbtns"><button id="dechoBtn">点亮共鸣</button><button id="dclaimBtn">我来认领</button></div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+</div>
+<script src="js/core.js"></script>
+<script src="js/screen.js"></script>
+</body>
+</html>
