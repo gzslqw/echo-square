@@ -6,7 +6,9 @@
 - 纯静态前端 + 可选的自托管 WebSocket 服务，零第三方 CDN / 字体 / 统计 / 素材
 - 原创代码与原创 SVG 场景，MIT 许可，与 Wplace / r/place / Jackbox / Gather / WorkAdventure 无任何关联
 
-> 在线访问（开启 GitHub Pages 后）：
+> 仓库：https://github.com/gzslqw/echo-square
+>
+> 在线访问（GitHub Pages 已开启）：
 > 大屏 `https://gzslqw.github.io/echo-square/`
 > 手机端 `https://gzslqw.github.io/echo-square/phone.html`
 > 条款 `https://gzslqw.github.io/echo-square/terms.html`
@@ -82,7 +84,9 @@ LICENSE             MIT
 
 完整条款见 `terms.html`，处置流程见 `SECURITY.md`。**基础过滤只是技术辅助措施，公开运营请自行扩充词库并建立人工审核机制。**
 
-## 发布到 GitHub（3 步）
+## 发布到 GitHub
+
+本仓库已推送至 `gzslqw/echo-square` 并开启 GitHub Pages（main 分支 / root）。如需自行复现，步骤为：
 
 ```bash
 cd echo-square
