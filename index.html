@@ -57,11 +57,17 @@
     </div>
 
     <div class="side">
-      <h3>此刻最热 <em>按共鸣数实时排序</em></h3>
-      <div class="hot" id="hot"></div>
-      <h3>大家在想什么 <em>按标签聚类</em></h3>
-      <div class="bars" id="bars"></div>
-      <div class="happen" id="happen"></div>
+      <div class="side-scroll" id="sideScroll">
+        <h3>此刻最热 <em>按共鸣数实时排序</em></h3>
+        <div class="hot" id="hot"></div>
+        <h3>组队与认领 <em id="teamCount">0 组</em></h3>
+        <div class="teamlist" id="teamList"></div>
+        <h3>活动流水 <em>实时 · 可滚动</em></h3>
+        <div class="feed" id="feed"></div>
+        <h3>大家在想什么 <em>按标签聚类</em></h3>
+        <div class="bars" id="bars"></div>
+        <div class="happen" id="happen"></div>
+      </div>
     </div>
   </div>
 
@@ -74,11 +80,24 @@
       <span>打开 <a id="phoneLink" href="phone.html">phone.html</a> 即可参与，不用注册</span>
       <span id="joinHint">同源多标签可实时联动</span>
     </div>
+    <button class="allbtn" id="btnAll">全部想法 <span id="allCount">0</span></button>
     <div class="ticker"><p id="ticker">写下想法，它会立刻出现在这片空地上 · 别人的共鸣会让它亮起来 · 被认领的想法可以变成一次真的碰面 · 演示内容均为虚构示例，请勿填写个人信息 · 写下想法，它会立刻出现在这片空地上 · 别人的共鸣会让它亮起来 · 被认领的想法可以变成一次真的碰面 · 演示内容均为虚构示例，请勿填写个人信息 ·</p></div>
     <div class="keys">
       <a id="copyLink">复制手机端链接</a> · <a href="terms.html" target="_blank">条款与隐私</a><br>
       <a id="clearData">清空本地演示数据</a> · <a href="https://github.com/" target="_blank" rel="noopener">开源说明</a>
     </div>
+  </div>
+
+  <div class="drawer" id="drawer">
+    <div class="drawer-head"><b>全部想法 <span id="drawerCount"></span></b><button id="drawerClose" aria-label="关闭">×</button></div>
+    <div class="drawer-tools">
+      <div class="filters" id="filters">
+        <button class="on" data-f="全部">全部</button><button data-f="想法">想法</button><button data-f="需求">需求</button><button data-f="找人">找人</button><button data-f="吐槽">吐槽</button>
+      </div>
+      <select id="sortBy" aria-label="排序"><option value="new">最新</option><option value="hot">最热</option><option value="team">组队最多</option></select>
+    </div>
+    <div class="drawer-list" id="drawerList"></div>
+    <div class="drawer-foot">列表可滚动 · 场景内只展示部分卡片，其余都在这里</div>
   </div>
 
   <div class="detail" id="detail">
@@ -87,6 +106,7 @@
     <h4 id="dtext"></h4>
     <div class="meta" id="dmeta"></div>
     <div class="dstats"><div class="dstat"><b id="decho">0</b><span>共鸣</span></div><div class="dstat"><b id="dteam">0</b><span>想一起做</span></div><div class="dstat"><b id="dstate" style="font-size:13px">待认领</b><span>状态</span></div></div>
+    <div class="dmembers" id="dmembers"></div>
     <div class="dbtns"><button id="dechoBtn">点亮共鸣</button><button id="dclaimBtn">我来认领</button></div>
   </div>
 

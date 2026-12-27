@@ -151,6 +151,16 @@ a{color:inherit}
 .p-mine .echo{font-size:11px;color:#e0954a;font-weight:700;white-space:nowrap}
 .p-toast{position:absolute;left:50%;bottom:26px;transform:translate(-50%,20px);background:rgba(24,32,58,.94);color:#fff;font-size:12px;padding:11px 16px;border-radius:12px;opacity:0;transition:.3s;pointer-events:none;white-space:nowrap;z-index:10;box-shadow:0 10px 30px rgba(0,0,0,.3)}
 .p-toast.on{opacity:1;transform:translate(-50%,0)}
+.p-scroll-list{max-height:190px;overflow-y:auto}
+.p-scroll-list::-webkit-scrollbar{width:4px}
+.p-scroll-list::-webkit-scrollbar-thumb{background:#d6dcef;border-radius:5px}
+.p-feed{font-size:11px;color:var(--ink2);line-height:1.6;padding:7px 0;border-bottom:1px dashed #eef1f7}
+.p-feed:last-child{border:none}
+.p-feed b{color:var(--brand);font-weight:600}
+.p-feed small{color:var(--ink3);font-size:10px;margin-left:4px}
+.p-team{font-size:11.5px;color:var(--ink);line-height:1.55;padding:8px 0;border-bottom:1px dashed #eef1f7}
+.p-team:last-child{border:none}
+.p-team small{display:block;color:var(--ink3);font-size:10.5px;margin-top:3px}
 .rowbtns{display:flex;gap:8px;margin-top:10px}
 .rowbtns button{flex:1;font-size:11px;color:var(--ink2);border:1px solid var(--line);border-radius:8px;padding:8px 4px;background:#fff}
 .rowbtns button:hover{border-color:#c7cff0;color:var(--brand)}
@@ -167,3 +177,59 @@ a{color:inherit}
 .doc strong{color:var(--ink)}
 .doc .back{display:inline-block;margin-bottom:20px;font-size:12.5px;color:var(--brand);text-decoration:underline}
 @media(max-width:600px){.doc{padding:24px 20px}}
+
+/* ============ 可滚动侧栏 / 组队 / 流水 / 抽屉 ============ */
+.side-scroll{flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:10px;padding-right:4px}
+.side-scroll::-webkit-scrollbar,.teamlist::-webkit-scrollbar,.feed::-webkit-scrollbar,.drawer-list::-webkit-scrollbar{width:5px}
+.side-scroll::-webkit-scrollbar-thumb,.teamlist::-webkit-scrollbar-thumb,.feed::-webkit-scrollbar-thumb,.drawer-list::-webkit-scrollbar-thumb{background:rgba(160,175,225,.3);border-radius:6px}
+.side-scroll h3{flex:none}
+.side-scroll .happen{margin-top:0}
+.teamlist{display:flex;flex-direction:column;gap:6px;flex:none;max-height:200px;overflow-y:auto}
+.teamitem{background:rgba(255,178,102,.07);border:1px solid rgba(255,178,102,.18);border-radius:9px;padding:9px 10px;cursor:pointer;transition:.2s}
+.teamitem:hover{background:rgba(255,178,102,.13)}
+.teamitem p{font-size:11.5px;line-height:1.5;color:#e5ebff;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.teamrow{display:flex;justify-content:space-between;align-items:center;margin-top:7px;gap:8px}
+.members{display:flex;flex-wrap:wrap;gap:4px;flex:1}
+.mchip{font-size:9.5px;color:#ffc58c;background:rgba(255,178,102,.14);border-radius:5px;padding:2px 6px;white-space:nowrap}
+.mchip.more{color:#9fadd6;background:rgba(255,255,255,.07)}
+.teamnum{font-size:10.5px;color:#ffd28a;font-weight:700;white-space:nowrap}
+.empty{font-size:11px;color:#7c89b4;padding:8px 2px;line-height:1.6}
+.feed{display:flex;flex-direction:column;gap:5px;max-height:180px;overflow-y:auto;flex:none}
+.feeditem{display:flex;gap:7px;align-items:flex-start;font-size:11px;color:#a9b7de;line-height:1.5;border-left:2px solid rgba(127,224,192,.35);padding-left:8px}
+.feeditem .k{flex:none;font-size:9.5px;font-weight:700;padding:2px 5px;border-radius:5px;background:rgba(255,255,255,.08);color:#cbd5f5}
+.feeditem .k.claim,.feeditem .k.join{background:rgba(255,178,102,.16);color:#ffc58c}
+.feeditem .k.add{background:rgba(108,126,255,.18);color:#aab6ff}
+.feeditem .k.remove{background:rgba(233,124,160,.15);color:#f4a6c0}
+.feeditem span{flex:1}
+.feeditem time{font-size:9.5px;color:#6f7da6;white-space:nowrap;flex:none}
+.allbtn{flex:none;font-size:11.5px;font-weight:700;color:#0e1630;background:#ffd28a;padding:9px 12px;border-radius:9px;white-space:nowrap}
+.allbtn:hover{background:#ffdfa8}
+.allbtn span{background:rgba(14,22,48,.16);border-radius:20px;padding:1px 6px;margin-left:3px}
+.drawer{position:fixed;right:0;top:0;height:100%;width:min(440px,92vw);background:rgba(13,20,42,.98);border-left:1px solid rgba(255,255,255,.14);box-shadow:-20px 0 60px rgba(0,0,0,.55);transform:translateX(102%);transition:transform .3s;z-index:35;display:flex;flex-direction:column;backdrop-filter:blur(16px)}
+.drawer.on{transform:none}
+.drawer-head{flex:none;display:flex;align-items:center;justify-content:space-between;padding:18px 20px 12px;border-bottom:1px solid rgba(255,255,255,.09)}
+.drawer-head b{font-size:16px;color:#fff}
+.drawer-head span{font-size:11px;color:#8f9dcc;margin-left:6px;font-weight:400}
+.drawer-head button{font-size:22px;color:#8f9dcc;line-height:1}
+.drawer-tools{flex:none;display:flex;gap:10px;align-items:center;padding:12px 20px;border-bottom:1px solid rgba(255,255,255,.07)}
+.filters{display:flex;gap:5px;flex:1;flex-wrap:wrap}
+.filters button{font-size:11px;padding:5px 9px;border-radius:7px;border:1px solid rgba(255,255,255,.12);color:#9fadd6}
+.filters button.on{background:rgba(108,126,255,.22);border-color:#8b96ff;color:#dce4ff}
+.drawer-tools select{background:rgba(255,255,255,.07);color:#dce4ff;border:1px solid rgba(255,255,255,.14);border-radius:7px;padding:6px 8px;font-size:11px;outline:none}
+.drawer-tools select option{background:#141d3c}
+.drawer-list{flex:1;min-height:0;overflow-y:auto;padding:14px 20px;display:flex;flex-direction:column;gap:8px}
+.ditem{background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.09);border-radius:11px;padding:11px 12px}
+.ditem .dtop{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px}
+.ditem .dtag{font-size:10px;font-weight:700;padding:2px 7px;border-radius:5px}
+.ditem .dtime{font-size:10px;color:#7c89b4}
+.ditem .dtxt{font-size:12.5px;line-height:1.6;color:#e9eeff;margin-bottom:8px;word-break:break-word}
+.ditem .dacts{display:flex;align-items:center;gap:8px;font-size:10.5px;color:#8f9dcc;flex-wrap:wrap}
+.ditem .dacts b{color:#ffd28a}
+.ditem .dacts button{font-size:10.5px;padding:4px 9px;border-radius:6px;background:rgba(255,255,255,.08);color:#dce4ff}
+.ditem .dacts button:hover{background:rgba(255,255,255,.16)}
+.ditem .dacts .sp{flex:1}
+.drawer-foot{flex:none;padding:10px 20px;font-size:10.5px;color:#7785b0;border-top:1px solid rgba(255,255,255,.07)}
+.dmembers{background:rgba(255,255,255,.05);border-radius:9px;padding:10px;margin-bottom:16px}
+.dmembers b{font-size:11px;color:#8f9dcc;display:block;margin-bottom:7px}
+.dmembers .members{gap:5px}
+@media(max-width:900px){.drawer{width:100%}.allbtn{padding:8px 9px;font-size:10.5px}}

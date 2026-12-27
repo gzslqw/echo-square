@@ -5,7 +5,10 @@
  */
 'use strict';
 const http = require('http');
+const fs = require('fs');
+const path = require('path');
 const { WebSocketServer } = require('ws');
+const ROOT = path.join(__dirname, '..');
 
 const PORT = process.env.PORT || 8080;
 const ADMIN_TOKEN = process.env.ADMIN_TOKEN || '';
@@ -35,28 +38,56 @@ let state = {
   topic: '如果城市里能多一个地方，你想要它是什么样？',
   ideas: [
     { id:'s1', text:'想要一个下班后能发呆、不用消费的屋顶', tag:'想法', author:'阿岚', echo:42, team:6, claimed:false, ts:0 },
-    { id:'s2', text:'周末找人一起把老小区的空地改成小花园', tag:'需求', author:'小满', echo:38, team:4, claimed:true, ts:0 },
+    { id:'s2', text:'周末找人一起把老小区的空地改成小花园', tag:'需求', author:'小满', echo:38, team:4, claimed:true, teamMembers:['阿岚','栗子','南风'], ts:0 },
     { id:'s3', text:'有没有人愿意交换技能：我教摄影，想学做饭', tag:'找人', author:'栗子', echo:27, team:3, claimed:false, ts:0 },
     { id:'s4', text:'希望城市里有一面可以随便写错话的墙', tag:'想法', author:'南风', echo:23, team:2, claimed:false, ts:0 },
     { id:'s5', text:'求一个能安静待着、不推销的角落', tag:'需求', author:'柚子', echo:19, team:1, claimed:false, ts:0 },
     { id:'s6', text:'公司楼下缺一张能坐 6 个人的长桌', tag:'吐槽', author:'老周', echo:15, team:0, claimed:false, ts:0 },
     { id:'s7', text:'想做一场素人放映会，缺一块幕布', tag:'需求', author:'阿岑', echo:12, team:2, claimed:false, ts:0 },
     { id:'s8', text:'把闲置的旧书放到广场，谁想看谁拿', tag:'想法', author:'木木', echo:9, team:1, claimed:false, ts:0 }
+  ],
+  activity: [
+    { id:'a1', kind:'claim', by:'阿岚', text:'认领了「周末找人一起把老小区的空地改成小花园」', ts:0 },
+    { id:'a2', kind:'join', by:'栗子', text:'加入了「周末找人一起把老小区的空地改成小花园」的组队', ts:0 }
   ]
 };
+/* 与 js/core.js 保持一致的规则：活动流水与组队名单仅存匿名昵称 */
+function log(kind, by, text){
+  state.activity.unshift({ id:require('crypto').randomBytes(8).toString('hex'), kind, by:String(by||'路过的人').slice(0,8), text:String(text||'').slice(0,60), ts:Date.now() });
+  if (state.activity.length > 50) state.activity.length = 50;
+}
 function applyEvent(ev){
   const p = ev.payload || {};
   switch (ev.type) {
     case 'idea:add': {
       if (!p.idea || state.ideas.some(o => o.text === p.idea.text)) return false;
+      p.idea.teamMembers = p.idea.teamMembers || [];
       state.ideas.unshift(p.idea);
       if (state.ideas.length > LIMITS.MAX_IDEAS) state.ideas.length = LIMITS.MAX_IDEAS;
+      log('add', p.idea.author, '挂出了「' + p.idea.text.slice(0,18) + '」');
       return true;
     }
-    case 'idea:echo': state.ideas.forEach(o => { if (o.id === p.id) o.echo = (o.echo||0)+1; }); return true;
-    case 'idea:claim': state.ideas.forEach(o => { if (o.id === p.id) { o.claimed = true; o.team = (o.team||0)+1; } }); return true;
-    case 'idea:remove': state.ideas = state.ideas.filter(o => o.id !== p.id); return true;
-    case 'topic:set': if (p.topic) { state.topic = normalize(p.topic).slice(0,60); return true; } return false;
+    case 'idea:echo': {
+      const o = state.ideas.find(x => x.id === p.id);
+      if (!o) return false;
+      o.echo = (o.echo||0)+1;
+      if (p.by) log('echo', p.by, '点亮了「' + o.text.slice(0,14) + '」');
+      return true;
+    }
+    case 'idea:claim': {
+      const o = state.ideas.find(x => x.id === p.id);
+      if (!o) return false;
+      const by = String(p.by||'路过的人').slice(0,8);
+      o.teamMembers = o.teamMembers || [];
+      o.team = (o.team||0)+1;
+      if (o.teamMembers.indexOf(by) === -1) o.teamMembers.push(by);
+      if (o.teamMembers.length > 30) o.teamMembers.length = 30;
+      if (!o.claimed) { o.claimed = true; log('claim', by, '认领了「' + o.text.slice(0,18) + '」'); }
+      else log('join', by, '加入了「' + o.text.slice(0,18) + '」的组队');
+      return true;
+    }
+    case 'idea:remove': state.ideas = state.ideas.filter(o => o.id !== p.id); log('remove','房主','下架了一条内容'); return true;
+    case 'topic:set': if (p.topic) { state.topic = normalize(p.topic).slice(0,60); log('topic','房主','更新了本期议题'); return true; } return false;
     default: return false;
   }
 }
@@ -66,10 +97,34 @@ const clients = new Set();
 function presence(){ const n = clients.size; broadcast({ type:'presence', payload:{ online:n } }); }
 function broadcast(msg){ const s = JSON.stringify(msg); clients.forEach(c => { if (c.readyState === 1) c.send(s); }); }
 
+/* 同时托管前端静态页：一次部署即可得到「前端 + WebSocket」完整可用实例。
+ * 采用白名单，避免路径穿越；不提供目录浏览与任意文件读取。 */
+const STATIC = {
+  '/': ['index.html','text/html; charset=utf-8'],
+  '/index.html': ['index.html','text/html; charset=utf-8'],
+  '/phone.html': ['phone.html','text/html; charset=utf-8'],
+  '/terms.html': ['terms.html','text/html; charset=utf-8'],
+  '/css/style.css': ['css/style.css','text/css; charset=utf-8'],
+  '/js/core.js': ['js/core.js','text/javascript; charset=utf-8'],
+  '/js/screen.js': ['js/screen.js','text/javascript; charset=utf-8'],
+  '/js/phone.js': ['js/phone.js','text/javascript; charset=utf-8'],
+  '/LICENSE': ['LICENSE','text/plain; charset=utf-8'],
+  '/README.md': ['README.md','text/plain; charset=utf-8'],
+  '/SECURITY.md': ['SECURITY.md','text/plain; charset=utf-8']
+};
 const server = http.createServer((req, res) => {
-  if (req.url === '/healthz' || req.url === '/') {
+  const p = req.url.split('?')[0];
+  if (p === '/healthz') {
     res.writeHead(200, { 'Content-Type':'application/json; charset=utf-8', 'Cache-Control':'no-store' });
     res.end(JSON.stringify({ ok:true, service:'echo-square-relay', online:clients.size, ideas:state.ideas.length }));
+    return;
+  }
+  const f = STATIC[p];
+  if (f) {
+    const file = path.join(ROOT, f[0]);
+    if (!file.startsWith(ROOT) || !fs.existsSync(file)) { res.writeHead(404); res.end(); return; }
+    res.writeHead(200, { 'Content-Type':f[1], 'Cache-Control':'no-cache' });
+    fs.createReadStream(file).pipe(res);
     return;
   }
   res.writeHead(404); res.end();
@@ -118,10 +173,13 @@ wss.on('connection', (ws) => {
         break;
       }
       case 'idea:echo':
-      case 'idea:claim':
+      case 'idea:claim': {
         if (typeof p.id !== 'string' || p.id.length > 40) return replyError('标识不合法');
-        ev = { type:msg.type, payload:{ id:p.id } };
+        let by = '路过的人';
+        if (p.by) { const n = checkNick(p.by); if (!n.ok) return replyError(n.reason); by = n.text; }
+        ev = { type:msg.type, payload:{ id:p.id, by } };
         break;
+      }
       case 'idea:remove':
       case 'topic:set':
         if (!ADMIN_TOKEN || p.token !== ADMIN_TOKEN) return replyError('仅房主可执行该操作');
